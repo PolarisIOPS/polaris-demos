@@ -61,20 +61,50 @@
   .how-it-works strong { color: var(--ink); }
 
   .lib-category {
-    margin-top: 40px;
+    margin-top: 16px;
+    background: #fff;
+    border: 1px solid var(--line);
   }
 
-  .lib-category__title {
+  .lib-category__toggle {
+    width: 100%;
     display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin: 0 0 14px;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 16px 18px;
+    background: none;
+    border: none;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    border-bottom: 2px solid var(--navy);
+  }
+
+  .lib-category__toggle:hover { background: var(--blue-soft, #eff8ff); }
+  .lib-category__toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+
+  .lib-category[data-open="false"] .lib-category__toggle { border-bottom-color: var(--line); }
+
+  .lib-category__chevron {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--navy);
+    font-size: 14px;
+    transition: transform 160ms ease;
+  }
+
+  .lib-category[data-open="true"] .lib-category__chevron { transform: rotate(90deg); }
+
+  .lib-category__title {
+    flex: 1;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -.01em;
     color: var(--ink);
-    border-bottom: 2px solid var(--navy);
-    padding-bottom: 8px;
   }
 
   .lib-category__count {
@@ -84,6 +114,16 @@
     letter-spacing: .04em;
     text-transform: uppercase;
   }
+
+  .lib-category__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 180ms ease;
+  }
+
+  .lib-category[data-open="true"] .lib-category__panel { grid-template-rows: 1fr; }
+
+  .lib-category__panel-inner { overflow: hidden; }
 
   .lib-list {
     border-top: 1px solid var(--line);
@@ -99,7 +139,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 16px 4px;
+    padding: 14px 18px;
     background: none;
     border: none;
     text-align: left;
@@ -151,7 +191,7 @@
   .lib-item__panel-inner { overflow: hidden; }
 
   .lib-item__body {
-    padding: 2px 4px 22px 34px;
+    padding: 2px 18px 22px 52px;
     display: grid;
     gap: 16px;
   }
@@ -211,10 +251,10 @@
 
       <p class="eyebrow">Upstream &middot; Reference Library</p>
       <h1>Well Remediation Library</h1>
-      <p class="lede">A simple, searchable list of upstream well remediation actions. Click any action to see the generic field indicators that typically justify it, and the reasoning behind that call.</p>
+      <p class="lede">A simple, searchable list of upstream well remediation actions. Click a category to open it, then click an action to see the generic field indicators that justify it and the reasoning behind that call.</p>
 
       <div class="how-it-works">
-        <strong>How this demo works:</strong> actions are grouped by category (artificial lift, intervention, chemical treatment, etc.). Click any row to expand it in place and reveal two things &mdash; the <strong>Indicators</strong> (what you'd generically observe in the field or on surveillance data that points to this action) and the <strong>Rationale</strong> (why that evidence leads to that specific action). Click the row again, or another row, to collapse it. Use the search box to filter across all categories at once.
+        <strong>How this demo works:</strong> actions are grouped into categories (artificial lift, intervention, chemical treatment, etc). Click a <strong>category</strong> to expand it and reveal its list of actions; click an <strong>action</strong> inside it to expand that row further and reveal two things &mdash; the <strong>Indicators</strong> (what you'd generically observe in the field or on surveillance data that points to this action) and the <strong>Rationale</strong> (why that evidence leads to that specific action). Click again to collapse. Use the search box to filter across everything at once &mdash; matching categories auto-expand.
       </div>
 
       <div class="lib-toolbar">
@@ -263,13 +303,29 @@ function render(filter) {
     if (!matches.length) return;
     shown += matches.length;
 
-    const section = document.createElement('section');
+    const section = document.createElement('div');
     section.className = 'lib-category';
+    section.dataset.open = q ? 'true' : 'false';
 
-    const title = document.createElement('h2');
-    title.className = 'lib-category__title';
-    title.innerHTML = cat.category + ' <span class="lib-category__count">' + matches.length + (matches.length === 1 ? ' action' : ' actions') + '</span>';
-    section.appendChild(title);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'lib-category__toggle';
+    toggle.setAttribute('aria-expanded', q ? 'true' : 'false');
+    toggle.innerHTML = `
+      <span class="lib-category__chevron">&#9656;</span>
+      <span class="lib-category__title">${cat.category}</span>
+      <span class="lib-category__count">${matches.length}${matches.length === 1 ? ' action' : ' actions'}</span>`;
+    toggle.addEventListener('click', () => {
+      const willOpen = section.dataset.open !== 'true';
+      section.dataset.open = willOpen ? 'true' : 'false';
+      toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    section.appendChild(toggle);
+
+    const panel = document.createElement('div');
+    panel.className = 'lib-category__panel';
+    const panelInner = document.createElement('div');
+    panelInner.className = 'lib-category__panel-inner';
 
     const list = document.createElement('div');
     list.className = 'lib-list';
@@ -319,7 +375,9 @@ function render(filter) {
       list.appendChild(item);
     });
 
-    section.appendChild(list);
+    panelInner.appendChild(list);
+    panel.appendChild(panelInner);
+    section.appendChild(panel);
     root.appendChild(section);
   });
 
