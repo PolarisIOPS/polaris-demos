@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Polaris I/O — Well Remediation Library: upstream well actions and the generic field indicators behind them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23001030'/%3E%3Ctext x='7' y='21' fill='white' font-family='Arial' font-size='14' font-weight='700'%3EP/%3C/text%3E%3C/svg%3E">
+<title>Well Remediation Library — Polaris I/O</title>
+<link rel="stylesheet" href="../assets/collection-page.css">
+<style>
+  :root { --amber: #b54708; --amber-bg: #fffaeb; --green: #067647; --green-bg: #ecfdf3; }
+
+  .page { max-width: min(calc(100% - 48px), 900px); margin-inline: auto; padding-block: 44px 72px; }
+
+  .lib-toolbar {
+    margin-top: 40px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lib-search {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .lib-search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+  }
+
+  .lib-count {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .how-it-works {
+    margin-top: 18px;
+    background: var(--subtle);
+    border: 1px dashed var(--line);
+    padding: 16px 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .how-it-works strong { color: var(--ink); }
+
+  .lib-category {
+    margin-top: 40px;
+  }
+
+  .lib-category__title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 8px;
+  }
+
+  .lib-category__count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .lib-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .lib-item {
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .lib-item__row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 4px;
+    background: none;
+    border: none;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .lib-item__row:hover { background: var(--blue-soft, #eff8ff); }
+  .lib-item__row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+
+  .lib-item__chevron {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--blue-dark);
+    font-size: 13px;
+    transition: transform 160ms ease;
+  }
+
+  .lib-item[data-open="true"] .lib-item__chevron { transform: rotate(90deg); }
+
+  .lib-item__name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .lib-item__hint {
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .lib-item__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 180ms ease;
+  }
+
+  .lib-item[data-open="true"] .lib-item__panel { grid-template-rows: 1fr; }
+
+  .lib-item__panel-inner { overflow: hidden; }
+
+  .lib-item__body {
+    padding: 2px 4px 22px 34px;
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .lib-item__body { grid-template-columns: 1fr 1fr; }
+  }
+
+  .lib-block__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .lib-block--indicators .lib-block__label { color: var(--amber); }
+  .lib-block--rationale .lib-block__label { color: var(--green); }
+
+  .lib-block {
+    padding: 14px 16px;
+    border-left: 3px solid var(--line);
+    background: var(--subtle);
+  }
+  .lib-block--indicators { border-left-color: var(--amber); background: var(--amber-bg); }
+  .lib-block--rationale { border-left-color: var(--green); background: var(--green-bg); }
+
+  .lib-block p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); }
+
+  .lib-empty {
+    margin-top: 32px;
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark">P</span>
+        <span class="brand__name">Polaris <span class="brand__io">I/O</span></span>
+      </a>
+      <span class="masthead__label">Demo Gallery</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page">
+      <a class="back-link" href="../index.html">&larr; Back to demo gallery</a>
+
+      <p class="eyebrow">Upstream &middot; Reference Library</p>
+      <h1>Well Remediation Library</h1>
+      <p class="lede">A simple, searchable list of upstream well remediation actions. Click any action to see the generic field indicators that typically justify it, and the reasoning behind that call.</p>
+
+      <div class="how-it-works">
+        <strong>How this demo works:</strong> actions are grouped by category (artificial lift, intervention, chemical treatment, etc.). Click any row to expand it in place and reveal two things &mdash; the <strong>Indicators</strong> (what you'd generically observe in the field or on surveillance data that points to this action) and the <strong>Rationale</strong> (why that evidence leads to that specific action). Click the row again, or another row, to collapse it. Use the search box to filter across all categories at once.
+      </div>
+
+      <div class="lib-toolbar">
+        <label class="lib-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="lib-search-input" type="search" placeholder="Search actions, symptoms, or keywords…" aria-label="Search remediation actions">
+        </label>
+        <span class="lib-count" id="lib-count"></span>
+      </div>
+
+      <div id="lib-root"></div>
+      <div class="lib-empty" id="lib-empty" hidden>No actions match that search.</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p><strong>Polaris I/O</strong><br>Well Remediation Library &mdash; reference demo.</p>
+      <p>Decision intelligence for upstream operations.</p>
+    </div>
+  </footer>
+
+<script>
+const DATA = [{"category": "Artificial Lift \u2013 Sucker Rod (Rod) Pump", "actions": [{"action": "Adjust pump speed / stroke length (SPM)", "indicators": "Declining fluid level not approaching pump setting depth; pump-off controller cycling frequently; low fillage visible on dynamometer card; repeated fluid pound.", "rationale": "Matches lift capacity to inflow; prevents over-pumping the well below its productive capacity."}, {"action": "Change pump plunger/barrel size", "indicators": "Gas interference pattern on dynamometer card; persistent fluid pound even after speed changes; calculated pump displacement mismatched to well's inflow potential.", "rationale": "Resizes displacement per stroke to better match reservoir deliverability."}, {"action": "Rod string redesign / tapering", "indicators": "Rod parted failures clustering at a given depth; high polished rod load (PRL) near rated capacity; card shows buckling/compression; repeated fatigue failures.", "rationale": "Reduces stress concentration and buckling risk across the string."}, {"action": "Replace worn pump (traveling/standing valve)", "indicators": "Rounded or tagged dynamometer card indicating fluid slippage past valves; declining production despite adequate fluid level; audible valve ticking/knocking.", "rationale": "Restores volumetric efficiency lost to worn seating surfaces or balls."}, {"action": "Install/adjust gas anchor (downhole gas separator)", "indicators": "Gas interference (erratic, 'humped') card shape; erratic pump fillage; well has elevated GOR relative to liquid rate.", "rationale": "Improves gas separation at pump intake to reduce gas lock/pound."}, {"action": "Pump-off controller (POC) timer/setpoint adjustment", "indicators": "Excessive idle (pump-off) time between cycles; motor amperage fluctuating outside normal band; repeated fluid-pound cycling.", "rationale": "Tunes on/off cycling to inflow rate instead of fixed timers."}]}, {"category": "Artificial Lift \u2013 Electrical Submersible Pump (ESP)", "actions": [{"action": "Adjust VSD (variable speed drive) frequency", "indicators": "Declining production trend; motor amperage drifting from baseline; intake pressure trending toward pump's recommended operating range limits.", "rationale": "Re-tunes pump speed to current reservoir inflow and avoids operating outside the recommended range."}, {"action": "ESP workover / pump replacement", "indicators": "Amp draw instability or spikes; rising motor temperature trend; vibration alarm triggered; insulation resistance (megger) reading declining; repeated trip/restart events; gas-lock cycling.", "rationale": "Addresses equipment degradation that surface adjustments can no longer compensate for."}, {"action": "Install gas handling device (rotary gas separator / AGH)", "indicators": "Cyclic amp swings correlated with gas slugs; repeated gas-lock trips; high free gas fraction calculated at intake conditions.", "rationale": "Improves gas separation efficiency to stabilize pump loading."}, {"action": "Scale/corrosion remediation near ESP (chemical treatment)", "indicators": "Gradual, sustained amp increase (added mechanical drag) with stable rate; flowline/discharge pressure creeping up; scale found on pulled equipment history.", "rationale": "Removes fouling/scale restricting pump or flow path before it causes a trip."}, {"action": "Check-valve / backspin inspection and repair", "indicators": "Abnormal backspin duration (too long/short) after shutdown; reverse-rotation detected at restart; unexpected startup current transient.", "rationale": "Prevents repeated restart damage caused by uncontrolled backspin."}]}, {"category": "Artificial Lift \u2013 Gas Lift", "actions": [{"action": "Gas lift valve change-out", "indicators": "Unloading sequence fails to transfer to next valve in survey; injection/casing pressure mismatch vs. design; surface heading/slugging instability; declining liquid rate at constant injection rate.", "rationale": "Restores correct valve opening/closing behavior for the design unloading sequence."}, {"action": "Adjust injection gas rate/pressure", "indicators": "Production below calculated potential for available lift gas; incremental gas added without corresponding liquid gain (past optimum GLR); multipoint/pressure survey mismatch to design.", "rationale": "Re-optimizes gas-to-liquid ratio for current well conditions."}, {"action": "Gas lift valve spacing redesign", "indicators": "Repeated multipoint injection required to reach depth of injection; valve orifice erosion noted on pulled valves; failure to reach deepest design valve.", "rationale": "Corrects valve placement as reservoir pressure/fluid properties change over the well's life."}, {"action": "Chemical injection via gas lift valve/mandrel", "indicators": "Corrosion coupon weight-loss trend; hydrate symptoms at valve depth (pressure/temperature in hydrate envelope); scale deposition history at valve.", "rationale": "Uses the gas lift system as a convenient chemical delivery point."}]}, {"category": "Artificial Lift \u2013 Plunger Lift", "actions": [{"action": "Install plunger lift system", "indicators": "Gas velocity trending below critical (liquid-loading) velocity; rising casing pressure with falling tubing pressure; surface slugging; declining gas rate in a low-GOR/gassy well that is loading up with liquids.", "rationale": "Introduces intermittent mechanical lift once continuous flow can no longer unload liquids."}, {"action": "Adjust plunger cycle timer (shut-in/flow periods)", "indicators": "Inconsistent plunger arrival time at surface; afterflow period too short (plunger falls before next cycle) or too long (well loads up between cycles).", "rationale": "Re-tunes cycle timing to current well deliverability and liquid loading rate."}, {"action": "Replace worn/stuck plunger", "indicators": "Plunger not detected arriving at surface lubricator; excessive cycle time with no fall confirmation; falling production despite consistent cycling.", "rationale": "Restores proper seal and fall velocity lost to wear or sticking."}]}, {"category": "Artificial Lift \u2013 Progressive Cavity Pump (PCP)", "actions": [{"action": "Adjust rotor speed (RPM)", "indicators": "Torque trending upward at constant rate; declining production; intermittent sanding events correlated with speed.", "rationale": "Matches pump speed to inflow and reduces mechanical stress."}, {"action": "Replace stator (elastomer swell/wear)", "indicators": "Torque drop with little/no fluid produced (slippage); overheating at surface drive head; known chemical incompatibility (H2S, aromatics, high temperature) with installed elastomer.", "rationale": "Restores interference fit and volumetric efficiency lost to elastomer degradation."}]}, {"category": "Well Intervention / Workover", "actions": [{"action": "Workover rig mobilization (pull and replace downhole equipment)", "indicators": "Parted rods, stuck pump, or other mechanical failure confirmed; production decline beyond what surface/lift optimization can correct.", "rationale": "Required when the fix is downhole and cannot be made from surface."}, {"action": "Re-perforation / add perforations", "indicators": "Production below analog/type-curve expectation; open-hole or cased-hole logs showing bypassed pay; production log (PLT) showing non-contributing intervals within the completed zone.", "rationale": "Exposes additional reservoir contact that is not currently flowing."}, {"action": "Recompletion to a new zone", "indicators": "Current zone watered/gassed out (cut trending to economic limit) while reservoir data/logs show an un-produced, better zone uphole or downhole.", "rationale": "Redirects the wellbore's value to a zone with remaining economic potential."}, {"action": "Zonal isolation / plug-back", "indicators": "PLT or temperature/spinner log identifies a specific high-water or high-gas interval; commingled zones show interference reducing oil recovery.", "rationale": "Shuts off an underperforming or problematic interval while preserving the rest of the completion."}, {"action": "Sidetrack / re-drill", "indicators": "Mechanical wellbore failure (collapsed/parted casing) beyond repair; reservoir model shows bypassed reserves not reachable from existing wellbore; severe near-wellbore damage uneconomic to remediate.", "rationale": "Replaces an unusable wellbore path while keeping the surface location/investment."}]}, {"category": "Stimulation", "actions": [{"action": "Matrix acid treatment", "indicators": "Productivity index below offset wells; positive skin factor from pressure transient test; carbonate/sandstone formation damage suspected from drilling or completion fluids.", "rationale": "Removes near-wellbore damage to restore natural flow capacity."}, {"action": "Hydraulic re-fracturing (refrac)", "indicators": "Decline steeper than type curve; recovery factor low versus analog wells; production log or microseismic data showing limited stimulated reservoir volume from original frac.", "rationale": "Re-stimulates when the original fracture network under-drained the reservoir."}, {"action": "Scale squeeze treatment", "indicators": "Declining productivity index with scale (e.g., calcium carbonate, barium sulfate) confirmed on pulled equipment; produced-water scaling-tendency calculation (saturation index) is positive.", "rationale": "Places inhibitor in the near-wellbore region to prevent recurring scale damage."}]}, {"category": "Chemical Treatment", "actions": [{"action": "Corrosion inhibitor injection (batch or continuous)", "indicators": "Corrosion coupon weight-loss rate above threshold; elevated iron count in produced fluids; high H2S/CO2 partial pressure; pitting found on pulled tubulars.", "rationale": "Protects tubulars/equipment from ongoing internal corrosion."}, {"action": "Scale inhibitor injection", "indicators": "Declining injectivity or productivity trend; scale deposits found on pulled equipment; incompatible water chemistry (e.g., barium/sulfate mixing, CaCO3 supersaturation).", "rationale": "Prevents scale precipitation in the near-wellbore and tubing."}, {"action": "Paraffin/wax inhibitor or solvent treatment", "indicators": "Production decline paired with rising tubing/wellhead pressure; flowing temperature approaching wax appearance temperature; wax solids found on pulled rods/tubing.", "rationale": "Keeps wax in solution or removes existing deposits restricting flow area."}, {"action": "Asphaltene treatment", "indicators": "Sudden decline after pressure drops below bubble point or after acid/CO2 contact; asphaltic solids found during pulled-equipment inspection.", "rationale": "Dissolves/disperses asphaltene deposits destabilized by pressure or chemistry changes."}, {"action": "Demulsifier / emulsion breaker injection", "indicators": "High emulsion or BS&W readings at the separator/tank; poor oil-water separation; increasing treating time or temperature required at the facility.", "rationale": "Breaks tight emulsions to meet sales/disposal water-cut specs."}, {"action": "Biocide treatment", "indicators": "Rising H2S (reservoir souring); positive bacteria counts (SRB/APB) from field test kits; MIC (microbiologically influenced corrosion) pitting pattern on inspected tubulars.", "rationale": "Controls bacterial populations driving souring and localized corrosion."}, {"action": "Hydrate inhibitor injection (methanol/glycol)", "indicators": "Flowline pressure drop or suspected blockage during cold weather; flowing pressure/temperature falling inside the hydrate-formation envelope.", "rationale": "Prevents hydrate plugs in gas/condensate flowlines under cold conditions."}]}, {"category": "Flow Assurance / Mechanical Clearing", "actions": [{"action": "Hot oil or hot water circulation", "indicators": "Tubing/flowline pressure rising while rate declines; wax blockage suspected; seasonal correlation with ambient temperature drop.", "rationale": "Melts and mobilizes wax/paraffin deposits restricting the flow path."}, {"action": "Pipeline/flowline pigging", "indicators": "Flowline backpressure increasing versus hydraulic model prediction; surface slugging; suspected liquid/solids accumulation in low spots.", "rationale": "Mechanically clears liquid holdup, wax, or debris from the line."}, {"action": "Tubing/casing scraping or coiled-tubing cleanout", "indicators": "Calculated flow area restricted versus fluid-level/rate data; fill reported on tag or sinker-bar runs; caliper log confirms scale/debris buildup.", "rationale": "Restores full internal diameter lost to scale, fill, or debris."}, {"action": "Sand/solids cleanout (bailing, swabbing, CT jetting)", "indicators": "Sand noted in surface samples; declining fluid level with fill accumulating between runs; erosion-related equipment failures.", "rationale": "Removes accumulated solids that are restricting inflow or damaging equipment."}]}, {"category": "Sand Control", "actions": [{"action": "Install sand screen / gravel pack", "indicators": "Sand production above an established threshold (sand count); erosion visible on surface chokes/valves; petrophysical data confirms an unconsolidated formation.", "rationale": "Provides a permanent mechanical barrier to formation sand production."}, {"action": "Chemical sand-consolidation treatment", "indicators": "Repeated sanding events despite mechanical fixes; formation strength logs indicate marginal consolidation.", "rationale": "Binds formation grains in place as a lower-cost alternative to full mechanical completion."}]}, {"category": "Water Management", "actions": [{"action": "Water shutoff treatment (mechanical or chemical)", "indicators": "Rising water cut trending toward the economic limit; PLT or production log pinpoints a specific water-producing interval; oil rate declining while water rate holds flat or rises.", "rationale": "Reduces unwanted water production while preserving oil/gas contribution."}, {"action": "Cement squeeze for water exclusion", "indicators": "Cement bond log anomaly suggesting channeling behind casing; a specific water-bearing interval is identified for isolation.", "rationale": "Seals an identified pathway delivering unwanted water into the wellbore."}, {"action": "Downhole water separation / disposal", "indicators": "Persistently high water cut with an available disposal zone in the same wellbore; lifting costs dominated by water handling volume.", "rationale": "Reduces surface handling/lifting costs by separating water downhole."}]}, {"category": "Surface Facility / Wellhead", "actions": [{"action": "Choke size adjustment", "indicators": "Actual drawdown deviates from reservoir management target; visible erosion/wear on choke trim; a rate change is called for by the production/reservoir plan.", "rationale": "Re-sets surface backpressure to manage drawdown, sand control, or allocated rate."}, {"action": "Wellhead / Christmas tree repair or replacement", "indicators": "Visible leak at wellhead connections; failed pressure/integrity test; corrosion observed on wellhead components; a valve fails to hold pressure.", "rationale": "Restores well control integrity and stops surface leaks."}, {"action": "Separator / heater-treater maintenance", "indicators": "Liquid carryover into the gas line or gas carryover into the liquid line; poor BS&W out of spec; relief valve lifting more frequently than normal.", "rationale": "Restores proper phase separation and treating performance."}, {"action": "Compressor maintenance/adjustment", "indicators": "Suction or discharge pressure deviating from design; vibration alarms; declining compression efficiency; casing pressure creeping up on gas-lifted wells (loss of lift gas support).", "rationale": "Restores gas handling/lift-gas supply capability at the facility."}, {"action": "Flowline repair or replacement", "indicators": "Failed pressure test; corrosion-coupon or inline-inspection (ILI) results showing wall loss; a leak detected by pressure drop or visual inspection.", "rationale": "Addresses integrity loss before it becomes a safety or environmental incident."}]}, {"category": "Well Status Changes", "actions": [{"action": "Shut-in well", "indicators": "Uneconomic water cut at current price/cost; mechanical failure pending repair; reservoir pressure buildup desired; facility/allocation constraint.", "rationale": "Temporarily stops production for economic, mechanical, reservoir, or regulatory reasons."}, {"action": "Return well to production (restart)", "indicators": "Repair or workover completed and verified; improved commodity price/economics; a facility constraint that caused the shut-in has been relieved.", "rationale": "Resumes production once the condition causing shut-in is resolved."}, {"action": "Temporary or permanent abandonment (P&A)", "indicators": "Uneconomic at any realistic price/cost outlook; mechanical integrity failure beyond economic repair; reserves exhausted; regulatory requirement triggered.", "rationale": "Ends the well's productive life and addresses long-term well-integrity/regulatory obligations."}]}, {"category": "Monitoring / Diagnostic Actions", "actions": [{"action": "Dynamometer survey (surface and/or downhole card)", "indicators": "Suspected rod-pump inefficiency; unexplained production decline; history of rod failures.", "rationale": "Provides the card shape evidence used to select pump/rod actions above."}, {"action": "Fluid level shot (acoustic survey)", "indicators": "Need to verify pump intake pressure or submergence; suspected pump-off condition or gas interference.", "rationale": "Confirms fluid level and annular gas column for lift-design decisions."}, {"action": "Pressure transient test (buildup/drawdown)", "indicators": "Suspected near-wellbore damage; need skin factor/productivity index to screen stimulation candidates.", "rationale": "Quantifies damage/skin to justify (or rule out) stimulation spend."}, {"action": "Production logging tool (PLT) run", "indicators": "Need to identify contributing vs. non-contributing intervals; suspected water or gas entry from a specific zone.", "rationale": "Pinpoints the interval(s) responsible for unwanted fluids or lost production."}, {"action": "Tracer survey", "indicators": "Suspected interwell communication or poor injection conformance in a waterflood/EOR setting.", "rationale": "Confirms fluid movement paths between injectors and producers."}, {"action": "Caliper / corrosion log", "indicators": "Suspected tubing or casing wall loss; scale buildup suspected inside tubulars.", "rationale": "Quantifies mechanical condition to justify tubular replacement or treatment."}, {"action": "Amperage/VSD chart trend review (ESP or rod pump)", "indicators": "Routine surveillance flags an amp, vibration, or temperature trend deviating from baseline.", "rationale": "Early-warning review that often triggers one of the lift-optimization actions above."}]}];
+
+const root = document.getElementById('lib-root');
+const countEl = document.getElementById('lib-count');
+const emptyEl = document.getElementById('lib-empty');
+const searchInput = document.getElementById('lib-search-input');
+
+let openId = null;
+
+function render(filter) {
+  const q = (filter || '').trim().toLowerCase();
+  root.innerHTML = '';
+  let total = 0, shown = 0;
+  let uid = 0;
+
+  DATA.forEach(cat => {
+    const matches = cat.actions.filter(a => {
+      total++;
+      if (!q) return true;
+      const hay = (a.action + ' ' + a.indicators + ' ' + a.rationale + ' ' + cat.category).toLowerCase();
+      return hay.includes(q);
+    });
+    if (!matches.length) return;
+    shown += matches.length;
+
+    const section = document.createElement('section');
+    section.className = 'lib-category';
+
+    const title = document.createElement('h2');
+    title.className = 'lib-category__title';
+    title.innerHTML = cat.category + ' <span class="lib-category__count">' + matches.length + (matches.length === 1 ? ' action' : ' actions') + '</span>';
+    section.appendChild(title);
+
+    const list = document.createElement('div');
+    list.className = 'lib-list';
+
+    matches.forEach(a => {
+      uid++;
+      const id = cat.category + '__' + uid;
+      const item = document.createElement('div');
+      item.className = 'lib-item';
+      item.dataset.id = id;
+      item.dataset.open = 'false';
+
+      item.innerHTML = `
+        <button type="button" class="lib-item__row" aria-expanded="false">
+          <span class="lib-item__chevron">&#9656;</span>
+          <span class="lib-item__name">${a.action}</span>
+          <span class="lib-item__hint">View details</span>
+        </button>
+        <div class="lib-item__panel">
+          <div class="lib-item__panel-inner">
+            <div class="lib-item__body">
+              <div class="lib-block lib-block--indicators">
+                <p class="lib-block__label">Indicators &mdash; why this is done</p>
+                <p>${a.indicators}</p>
+              </div>
+              <div class="lib-block lib-block--rationale">
+                <p class="lib-block__label">Rationale</p>
+                <p>${a.rationale}</p>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      const btn = item.querySelector('.lib-item__row');
+      btn.addEventListener('click', () => {
+        const willOpen = item.dataset.open !== 'true';
+        document.querySelectorAll('.lib-item[data-open="true"]').forEach(el => {
+          el.dataset.open = 'false';
+          el.querySelector('.lib-item__row').setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          item.dataset.open = 'true';
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      list.appendChild(item);
+    });
+
+    section.appendChild(list);
+    root.appendChild(section);
+  });
+
+  emptyEl.hidden = shown > 0 || !q;
+  countEl.textContent = q ? (shown + ' of ' + total + ' actions') : (total + ' actions across ' + DATA.length + ' categories');
+}
+
+searchInput.addEventListener('input', () => render(searchInput.value));
+render('');
+</script>
+</body>
+</html>
