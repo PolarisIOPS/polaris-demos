@@ -259,6 +259,14 @@
     color: var(--ink);
   }
 
+  .lib-group-divider__count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
   .lib-group-divider__note {
     margin: 0;
     font-size: 13px;
@@ -336,6 +344,17 @@ function render(filter) {
   let uid = 0;
   let lastGroup = null;
 
+  const groupCounts = {};
+  DATA.forEach(cat => {
+    const group = cat.group || 'pilot';
+    const n = cat.actions.filter(a => {
+      if (!q) return true;
+      const hay = (a.action + ' ' + a.indicators + ' ' + a.rationale + ' ' + cat.category).toLowerCase();
+      return hay.includes(q);
+    }).length;
+    groupCounts[group] = (groupCounts[group] || 0) + n;
+  });
+
   DATA.forEach(cat => {
     const matches = cat.actions.filter(a => {
       total++;
@@ -349,10 +368,11 @@ function render(filter) {
     const group = cat.group || 'pilot';
     if (group !== lastGroup) {
       const info = GROUP_INFO[group] || { title: group, note: '' };
+      const n = groupCounts[group] || 0;
       const divider = document.createElement('div');
       divider.className = 'lib-group-divider' + (group === 'expansion' ? ' lib-group-divider--expansion' : '');
       divider.innerHTML = `
-        <p class="lib-group-divider__title">${info.title}</p>
+        <p class="lib-group-divider__title">${info.title} <span class="lib-group-divider__count">${n}${n === 1 ? ' signal' : ' signals'}</span></p>
         <p class="lib-group-divider__note">${info.note}</p>`;
       root.appendChild(divider);
       lastGroup = group;
