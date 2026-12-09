@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Polaris I/O Public Sector — SG Unconventional Pilot Signal Library: prioritized frack, directional drilling, learning-curve, and NPT signals.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23001030'/%3E%3Ctext x='7' y='21' fill='white' font-family='Arial' font-size='14' font-weight='700'%3EP/%3C/text%3E%3C/svg%3E">
+<title>SG Unconventional Pilot — Signal Library — Polaris I/O Public Sector</title>
+<link rel="stylesheet" href="../assets/collection-page.css">
+<style>
+  :root { --amber: #b54708; --amber-bg: #fffaeb; --green: #067647; --green-bg: #ecfdf3; }
+
+  .brand__tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #a9c4ef;
+    border-left: 1px solid rgba(255, 255, 255, .25);
+    padding-left: 12px;
+    margin-left: 2px;
+  }
+
+  .page { max-width: min(calc(100% - 48px), 900px); margin-inline: auto; padding-block: 44px 72px; }
+
+  .lib-toolbar {
+    margin-top: 40px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lib-search {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .lib-search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+  }
+
+  .lib-count {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .how-it-works {
+    margin-top: 18px;
+    background: var(--subtle);
+    border: 1px dashed var(--line);
+    padding: 16px 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .how-it-works strong { color: var(--ink); }
+
+  .lib-category {
+    margin-top: 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+
+  .lib-category__toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 16px 18px;
+    background: none;
+    border: none;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    border-bottom: 2px solid var(--navy);
+  }
+
+  .lib-category__toggle:hover { background: var(--blue-soft, #eff8ff); }
+  .lib-category__toggle:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+
+  .lib-category[data-open="false"] .lib-category__toggle { border-bottom-color: var(--line); }
+
+  .lib-category__chevron {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--navy);
+    font-size: 14px;
+    transition: transform 160ms ease;
+  }
+
+  .lib-category[data-open="true"] .lib-category__chevron { transform: rotate(90deg); }
+
+  .lib-category__title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+
+  .lib-category__count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  .lib-category__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 180ms ease;
+  }
+
+  .lib-category[data-open="true"] .lib-category__panel { grid-template-rows: 1fr; }
+
+  .lib-category__panel-inner { overflow: hidden; }
+
+  .lib-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .lib-item {
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .lib-item__row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: none;
+    border: none;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .lib-item__row:hover { background: var(--blue-soft, #eff8ff); }
+  .lib-item__row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+
+  .lib-item__chevron {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--blue-dark);
+    font-size: 13px;
+    transition: transform 160ms ease;
+  }
+
+  .lib-item[data-open="true"] .lib-item__chevron { transform: rotate(90deg); }
+
+  .lib-item__name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .lib-item__hint {
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .lib-item__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 180ms ease;
+  }
+
+  .lib-item[data-open="true"] .lib-item__panel { grid-template-rows: 1fr; }
+
+  .lib-item__panel-inner { overflow: hidden; }
+
+  .lib-item__body {
+    padding: 2px 18px 22px 52px;
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .lib-item__body { grid-template-columns: 1fr 1fr; }
+  }
+
+  .lib-block__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .lib-block--indicators .lib-block__label { color: var(--amber); }
+  .lib-block--rationale .lib-block__label { color: var(--green); }
+
+  .lib-block {
+    padding: 14px 16px;
+    border-left: 3px solid var(--line);
+    background: var(--subtle);
+  }
+  .lib-block--indicators { border-left-color: var(--amber); background: var(--amber-bg); }
+  .lib-block--rationale { border-left-color: var(--green); background: var(--green-bg); }
+
+  .lib-block p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); }
+
+  .lib-empty {
+    margin-top: 32px;
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark">P</span>
+        <span class="brand__name">Polaris <span class="brand__io">I/O</span></span>
+        <span class="brand__tag">Public Sector</span>
+      </a>
+      <span class="masthead__label">Demo Gallery</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page">
+      <a class="back-link" href="../index.html">&larr; Back to demo gallery</a>
+
+      <p class="eyebrow">Upstream &middot; Unconventional &middot; Reference Library</p>
+      <h1>SG Unconventional Pilot &mdash; Signal Library</h1>
+      <p class="lede">A prioritized, searchable list of the signals selected for the SG unconventional pilot (~10&ndash;20 target, vs. the 50&ndash;70 families used on the conventional side). Click a category to open it, then click a signal to see what it monitors and why it was prioritized for this pilot.</p>
+
+      <div class="how-it-works">
+        <strong>How this demo works:</strong> signals are grouped into the four pilot focus areas Leo walked the team through &mdash; frack/completions efficiency, directional drilling efficiency, drilling learning curve, and non-productive time (NPT). Click a <strong>category</strong> to expand it and reveal its list of signals; click a <strong>signal</strong> inside it to expand that row further and reveal two things &mdash; the <strong>Indicators</strong> (the field/sensor/cost data that feeds the signal) and the <strong>Rationale</strong> (why it made the pilot's short list). Click again to collapse. Use the search box to filter across everything at once &mdash; matching categories auto-expand.
+      </div>
+
+      <div class="lib-toolbar">
+        <label class="lib-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="lib-search-input" type="search" placeholder="Search signals, indicators, or keywords…" aria-label="Search pilot signals">
+        </label>
+        <span class="lib-count" id="lib-count"></span>
+      </div>
+
+      <div id="lib-root"></div>
+      <div class="lib-empty" id="lib-empty" hidden>No signals match that search.</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p><strong>Polaris I/O Public Sector</strong><br>SG Unconventional Pilot Signal Library &mdash; reference demo.</p>
+      <p>Decision intelligence for upstream operations.</p>
+    </div>
+  </footer>
+
+<script>
+const DATA = [{"category": "Frack / Completions Efficiency", "actions": [{"action": "Treating-pressure-vs-design deviation", "indicators": "Treating pressure trending away from the stage design curve, rising near-wellbore friction / tortuosity signature, net pressure match worsening against the modeled fracture-growth curve.", "rationale": "Earliest available precursor to a screenout \u2014 catching the deviation while pressure is still climbing (not after a bridge-out) is what makes this an 'early warning' signal rather than a post-mortem one."}, {"action": "Screenout rate and leading indicators", "indicators": "Sudden pressure spike paired with a proppant-concentration drop, premature slurry-rate reduction, stage ended short of planned proppant/fluid volume.", "rationale": "Screenouts are the single biggest frack-stage cost and schedule hit; tracking the rate and tightening the leading-indicator window turns a reactive stage report into a real-time catch."}, {"action": "Stage-level proppant / fluid placement vs. plan", "indicators": "Pumped vs. planned proppant and fluid volumes by stage, diversion-stage effectiveness (pressure response after diverter drop), per-cluster placement uncertainty.", "rationale": "Placement variance is the direct link between completion execution and expected stimulated rock volume \u2014 it's the evidence Polaris needs to flag a stage as under-delivered before production data arrives weeks later."}, {"action": "Post-frac production-per-stage vs. estimated SRV", "indicators": "Early flowback and pressure-transient response by stage/cluster, stage-normalized production allocation, estimated stimulated rock volume vs. design target.", "rationale": "Closes the loop from completion design to realized value \u2014 without it, a 'successful' pumping job with no production uplift never gets flagged back to the design team."}]}, {"category": "Directional Drilling Efficiency", "actions": [{"action": "ROP\u2013MSE efficiency trend", "indicators": "Rate of penetration and mechanical specific energy trend vs. offset-well baseline for the same formation interval, WOB/torque/RPM inputs, deviation not explained by lithology change.", "rationale": "Standard drilling-performance signal (DR-01 in the broader framework) and the cleanest efficiency read available from existing surface data with no new sensors required."}, {"action": "Slide-vs-rotate percentage / toolface control efficiency", "indicators": "Ratio of sliding to rotating time while steering, toolface hold quality, correction frequency per 100 ft drilled.", "rationale": "Directly measures how efficiently the directional team is steering the lateral \u2014 high slide percentage and frequent toolface corrections are the main drag on lateral ROP in unconventional wells."}, {"action": "Trajectory-plan deviation and dogleg/tortuosity exposure", "indicators": "Survey-station deviation from planned trajectory, dogleg severity and accumulated tortuosity, projected miss against target corridor.", "rationale": "Ties directional performance to downstream cost: excess tortuosity drives torque-and-drag problems during drilling and later complicates frac-plug and completion-tool conveyance (GP-01/GP-02 in the broader register)."}, {"action": "Geosteering target-position confidence", "indicators": "Gamma/resistivity/LWD interpretation vs. earth-model version, bed-boundary uncertainty, time-in-zone percentage.", "rationale": "Staying in the target zone correlates directly with well productivity, making this the bridge signal between directional efficiency and eventual production outcome (GP-03)."}]}, {"category": "Drilling Learning Curve", "actions": [{"action": "Spud-to-TD / days-vs-depth curve across the pad sequence", "indicators": "Actual vs. plan duration by phase, depth-based progress rate, forecast-to-TD trend compared well-over-well on the same pad.", "rationale": "The core learning-curve metric SG and Polaris both care about \u2014 this is literally the curve the pilot needs to demonstrate is shortening pad-over-pad."}, {"action": "Footage-per-day improvement by well number on pad", "indicators": "Drilled footage per operating day, normalized by hole section and formation, sequential well number on the same pad.", "rationale": "A simpler, harder-to-dispute proxy for the same learning curve \u2014 useful for stakeholder reporting even before full days-vs-depth modeling is trusted."}, {"action": "Cost-per-foot trend vs. AFE across sequential wells", "indicators": "Actual cost per foot vs. AFE by well, trend across the pad sequence, variance attribution to specific activities or dysfunction episodes.", "rationale": "Converts the learning curve into the dollar terms SG's leadership will actually ask about, and links back to the AFE-vs-actual signal under NPT below."}, {"action": "Offset-well learning-transfer rate", "indicators": "Adoption rate of prior-well bit/BHA/mud/parameter-roadmap changes on the next well, time-to-adopt a proven fix, divergence from a recommended change without documented rationale.", "rationale": "Measures whether lessons are actually propagating well-to-well (BL-05) \u2014 a flat learning curve despite real lessons usually means a transfer-of-learning problem, not a drilling-performance problem."}]}, {"category": "Non-Productive Time (NPT)", "actions": [{"action": "NPT episode rate and cause-code breakdown", "indicators": "Rig-state and activity-code log, connection/ream/circulate/wait time, episode duration grouped by root cause rather than raw code.", "rationale": "The core NPT signal (BL-01) \u2014 grouping related micro-events into one episode is what prevents small invisible losses from hiding inside normal activity codes."}, {"action": "AFE-vs-actual cost variance / burn trend", "indicators": "Daily cost vs. risked AFE, service standby and trouble cost, forecast-at-completion trend.", "rationale": "Where NPT shows up on SG's budget \u2014 this is the number that turns a drilling-performance conversation into a contract/commercial one (BL-03)."}, {"action": "Decision / response latency on flagged episodes", "indicators": "Time from episode detection to acknowledgement, evidence validity window, whether the operating state changed before a decision was made.", "rationale": "Time lost waiting on a decision is as real as time lost to the mechanical event itself (BL-04), and it's a signal Polaris can directly improve just by surfacing the right evidence faster."}, {"action": "Stuck-pipe / well-control exposure events contributing to NPT", "indicators": "Movement-state and overpull trend, differential-sticking risk factors, circulation-loss and kick-indication evidence tied to the resulting NPT hours.", "rationale": "Links the highest-severity drilling events directly to their time cost, which is the clearest way to show SG the economic case for better early warning (HW-04/HW-07)."}, {"action": "Stick-slip / vibration-driven dysfunction time", "indicators": "Surface/downhole RPM variation, torque oscillation severity, time spent in a degraded-control state before mitigation.", "rationale": "One of the most common unconventional-lateral NPT sources (DR-05/DR-06) and one where early detection can shorten the dysfunction window materially."}]}];
+
+const root = document.getElementById('lib-root');
+const countEl = document.getElementById('lib-count');
+const emptyEl = document.getElementById('lib-empty');
+const searchInput = document.getElementById('lib-search-input');
+
+let openId = null;
+
+function render(filter) {
+  const q = (filter || '').trim().toLowerCase();
+  root.innerHTML = '';
+  let total = 0, shown = 0;
+  let uid = 0;
+
+  DATA.forEach(cat => {
+    const matches = cat.actions.filter(a => {
+      total++;
+      if (!q) return true;
+      const hay = (a.action + ' ' + a.indicators + ' ' + a.rationale + ' ' + cat.category).toLowerCase();
+      return hay.includes(q);
+    });
+    if (!matches.length) return;
+    shown += matches.length;
+
+    const section = document.createElement('div');
+    section.className = 'lib-category';
+    section.dataset.open = q ? 'true' : 'false';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'lib-category__toggle';
+    toggle.setAttribute('aria-expanded', q ? 'true' : 'false');
+    toggle.innerHTML = `
+      <span class="lib-category__chevron">&#9656;</span>
+      <span class="lib-category__title">${cat.category}</span>
+      <span class="lib-category__count">${matches.length}${matches.length === 1 ? ' signal' : ' signals'}</span>`;
+    toggle.addEventListener('click', () => {
+      const willOpen = section.dataset.open !== 'true';
+      section.dataset.open = willOpen ? 'true' : 'false';
+      toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    section.appendChild(toggle);
+
+    const panel = document.createElement('div');
+    panel.className = 'lib-category__panel';
+    const panelInner = document.createElement('div');
+    panelInner.className = 'lib-category__panel-inner';
+
+    const list = document.createElement('div');
+    list.className = 'lib-list';
+
+    matches.forEach(a => {
+      uid++;
+      const id = cat.category + '__' + uid;
+      const item = document.createElement('div');
+      item.className = 'lib-item';
+      item.dataset.id = id;
+      item.dataset.open = 'false';
+
+      item.innerHTML = `
+        <button type="button" class="lib-item__row" aria-expanded="false">
+          <span class="lib-item__chevron">&#9656;</span>
+          <span class="lib-item__name">${a.action}</span>
+          <span class="lib-item__hint">View details</span>
+        </button>
+        <div class="lib-item__panel">
+          <div class="lib-item__panel-inner">
+            <div class="lib-item__body">
+              <div class="lib-block lib-block--indicators">
+                <p class="lib-block__label">Indicators &mdash; why this is done</p>
+                <p>${a.indicators}</p>
+              </div>
+              <div class="lib-block lib-block--rationale">
+                <p class="lib-block__label">Rationale</p>
+                <p>${a.rationale}</p>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      const btn = item.querySelector('.lib-item__row');
+      btn.addEventListener('click', () => {
+        const willOpen = item.dataset.open !== 'true';
+        document.querySelectorAll('.lib-item[data-open="true"]').forEach(el => {
+          el.dataset.open = 'false';
+          el.querySelector('.lib-item__row').setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          item.dataset.open = 'true';
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      list.appendChild(item);
+    });
+
+    panelInner.appendChild(list);
+    panel.appendChild(panelInner);
+    section.appendChild(panel);
+    root.appendChild(section);
+  });
+
+  emptyEl.hidden = shown > 0 || !q;
+  countEl.textContent = q ? (shown + ' of ' + total + ' signals') : (total + ' signals across ' + DATA.length + ' categories');
+}
+
+searchInput.addEventListener('input', () => render(searchInput.value));
+render('');
+</script>
+</body>
+</html>
